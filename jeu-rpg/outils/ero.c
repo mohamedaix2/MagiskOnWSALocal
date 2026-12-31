@@ -1,0 +1,5 @@
+#include <math.h>
+#include <stdlib.h>
+#define N 513
+static float gh(float*h,float x,float y,float*gx,float*gy){int i=x,j=y;float u=x-i,v=y-j;float a=h[j*N+i],b=h[j*N+i+1],c=h[(j+1)*N+i],d=h[(j+1)*N+i+1];*gx=(b-a)*(1-v)+(d-c)*v;*gy=(c-a)*(1-u)+(d-b)*u;return a*(1-u)*(1-v)+b*u*(1-v)+c*(1-u)*v+d*u*v;}
+void erode(float*h,float*m,int n){srand(4);for(int k=0;k<n;k++){float x=1+rand()%(N-3)+rand()/(float)RAND_MAX,y=1+rand()%(N-3)+rand()/(float)RAND_MAX;if(m[(int)y*N+(int)x]<.15)continue;float dx=0,dy=0,v=1,w=1,s=0;for(int t=0;t<70;t++){float gx,gy;float h0=gh(h,x,y,&gx,&gy);dx=dx*.08-gx*.92;dy=dy*.08-gy*.92;float l=sqrtf(dx*dx+dy*dy);if(l<1e-6)break;dx/=l;dy/=l;int i=x,j=y;float u=x-i,q=y-j;x+=dx;y+=dy;if(x<1||y<1||x>N-3||y>N-3)break;float a,b;float h1=gh(h,x,y,&a,&b);float dh=h1-h0;float c=fmaxf(-dh,.02)*v*w*5;float W[4]={(1-u)*(1-q),u*(1-q),(1-u)*q,u*q};int I[4]={j*N+i,j*N+i+1,(j+1)*N+i,(j+1)*N+i+1};if(s>c||dh>0){float d=dh>0?fminf(dh,s):(s-c)*.25;s-=d;for(int e=0;e<4;e++)h[I[e]]+=d*W[e]*m[I[e]];}else{float d=fminf((c-s)*.28,-dh);s+=d;for(int e=0;e<4;e++)h[I[e]]-=d*W[e]*m[I[e]];}v=sqrtf(fmaxf(0,v*v-dh*3));if(v>4)v=4;w*=.985;}}}

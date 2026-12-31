@@ -1,0 +1,42 @@
+config_version=5
+[application]
+config/name="Arcanes : Les Deux Âges"
+config/version="1.0.0"
+run/main_scene="res://scripts/main.tscn"
+config/features=PackedStringArray("4.8", "Mobile")
+config/icon="res://ui/icon.png"
+boot_splash/bg_color=Color(0.03, 0.03, 0.05, 1)
+boot_splash/show_image=false
+[autoload]
+Game="*res://scripts/game.gd"
+Sfx="*res://scripts/audio.gd"
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1200
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+[input_devices]
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
+[physics]
+common/physics_ticks_per_second=60
+3d/physics_engine="Jolt Physics"
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+textures/vram_compression/import_s3tc_bptc=true
+anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=2
+textures/default_filters/anisotropic_filtering_level=2
+
+[shader_globals]
+g_age_new={"type":"float","value":0.0}
+g_age_old={"type":"float","value":0.0}
+g_wave={"type":"vec4","value":Vector4(0,0,0,0)}
+g_wave_on={"type":"float","value":0.0}
+g_time={"type":"float","value":0.0}
+g_wind={"type":"float","value":1.0}
+g_player={"type":"vec3","value":Vector3(0,0,0)}

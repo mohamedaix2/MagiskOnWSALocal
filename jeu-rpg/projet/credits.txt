@@ -1,0 +1,28 @@
+ARCANES : LES DEUX ÂGES
+
+Histoire, dialogues, code, monde, architecture, terrain, effets, musiques et bruitages : créés pour ce jeu par Momo et Claude.
+
+MOTEUR
+Godot Engine 4.8, licence MIT. © 2014-présent Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur. godotengine.org/license
+
+OBJETS, TEXTURES
+Poly Haven (polyhaven.com) et ambientCG (ambientcg.com), CC0.
+
+PERSONNAGES
+MakeHuman et MPFB (corps, cheveux courts, yeux), CC0.
+Donitz (robe et capuche), RehmanPolanski (tenue viking, chignon, tatouages), MargaretToigo (peaux, pantalon, pull, chaussures), grinsegold (bottes), WDG (tunique), OnlyTheGhosts, jartur69, bobby_03, naim_abbassi, sohh, sonntag78, reizibarrientos (peaux), javherre (casque) : CC0.
+Sous licence Creative Commons Attribution (CC-BY 4.0), modèles allégés, recolorés et adaptés :
+· Elvaerwyn : robes « Goddess Dress 1 » et « 7 », tresses
+· MaciekG : chapeau de magicien, casque de cuir
+· culturalibre : casque de guerrier 02
+· 04saken / punkduck : cheveux longs 01
+
+CRÉATURES
+Squelette : Gord Goodwin, CC0. Monstre de la forêt : Čestmír Dammer, CC0. Loup : « 3D Wolf » par NewDLC (OpenGameArt), CC0.
+
+ANIMATIONS
+Une partie des données vient de mocap.cs.cmu.edu. La base a été créée grâce au financement NSF EIA-0196217.
+Quaternius (quaternius.com), CC0. Microsoft Rocketbox, © Microsoft Corporation, licence MIT.
+
+POLICES
+Cinzel (Natanael Gama) et Alegreya Sans (Juan Pablo del Peral, Huerta Tipográfica), SIL Open Font License 1.1.

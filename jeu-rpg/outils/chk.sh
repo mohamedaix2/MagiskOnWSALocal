@@ -1,0 +1,1 @@
+chk(){ timeout 60 godot --headless --path /root/w/game res://tools/check.tscn 2>&1 | grep -A2 -E 'SCRIPT ERROR|^KO|SHADER' | grep -vE '^--|Failed to load|modules/gdscript' | awk '!s[$0]++' | head -${1:-30}; }

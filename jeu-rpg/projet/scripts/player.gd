@@ -13,7 +13,7 @@ var hist:=[]; var hist_t:=0.0
 var safe:=[]; var safe_t:=0.0
 var vy:=0.0; var air_t:=0.0; var spd:=0.0; var stepd:=0.0
 var phoenix:=0.0; var combat_t:=0.0; var shk:=0.0; var stuck_t:=0.0
-var weapon:Node3D; var wid:=""; var tip:Node3D; var wlight:OmniLight3D
+var weapon:Node3D; var wid:=""; var tip:Node3D; var wlight:OmniLight3D; var fill:OmniLight3D
 var want:=Vector2.ZERO
 var hitstop:=0.0; var frozen:=false; var fov_k:=0.0
 var ghosts:=[]
@@ -165,6 +165,8 @@ func _physics_process(dt:float):
 	var wt:=global_position.y<World.WATER-1.25 and global_position.y>-50.
 	if alive and not frozen and (wt or global_position.y<-306.): _fallen(wt)
 	if stuck_t>0.: stuck_t-=dt; if stuck_t<=0.: unstick()
+	if fill==null: fill=OmniLight3D.new(); fill.omni_range=6.5; fill.light_color=Color(.80,.86,1.); fill.shadow_enabled=false; fill.light_specular=.25; fill.position=Vector3(.9,.7,-.9); fill.light_energy=0.; cam.add_child(fill)
+	fill.light_energy=lerpf(fill.light_energy,.75 if main.world.is_night() or main.world.interior!="" else 0.,dt*3.); fill.visible=fill.light_energy>.03
 	if wlight: var nn:=1. if main.world.is_night() or main.world.interior!="" else 0.; wlight.light_energy=lerpf(wlight.light_energy,nn*1.5+(1.5 if act=="cast" else 0.),dt*4.)
 	aim=main.find_target(self); if lock and (not is_instance_valid(lock) or not lock.alive or lock.global_position.distance_to(global_position)>34.): lock=null
 	_camera(dt)

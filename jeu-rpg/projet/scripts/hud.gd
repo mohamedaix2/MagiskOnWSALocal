@@ -92,7 +92,7 @@ func _draw():
 		for n in main.npcs: if n.visible: _dot(mc,n.global_position,Color(.55,.9,1.),5.)
 		for e in main.enemies: if e.alive and e.visible and e.aggro: _dot(mc,e.global_position,Color(1.,.25,.2),5.)
 		var tq:=g.target(); if tq.size()>0 and tq[0]!=null: _dot(mc,Vector3(tq[0].x,0,tq[0].y),Color(1.,.8,.25),9.,true)
-	draw_colored_polygon([mc+Vector2(0,-11),mc+Vector2(8,9),mc+Vector2(0,4),mc+Vector2(-8,9)],Color(1,1,1)); var hh:=int(main.world.tod); txt(ft,Vector2(W-300,288),("Le Passé" if main.world.age==1 else "Le Présent")+"  ·  %d h %02d"%[hh,int((main.world.tod-hh)*60)],20,Color(1.,.85,.5) if main.world.age==1 else Color(.75,.7,1.),1,312)
+	draw_colored_polygon([mc+Vector2(0,-11),mc+Vector2(8,9),mc+Vector2(0,4),mc+Vector2(-8,9)],Color(1,1,1)); var hh:=int(main.world.tod); txt(fb,Vector2(W-300,290),("Le Passé" if main.world.age==1 else "Le Présent")+"  ·  %d h %02d"%[hh,int((main.world.tod-hh)*60)],21,Color(1.,.88,.58) if main.world.age==1 else Color(.88,.86,1.),1,312)
 	_boss(W); _toasts(W,H); _controls(W,H)
 	if g.opt.get("dbg",false): txt(fb,Vector2(W*.5-100,H-12),"%d i/s  %.2f"%[Engine.get_frames_per_second(),g.opt.scale],18,Color(1,1,1,.7))
 func _bad(k:String)->bool: return t-lows.get(k,-9.)<.35
@@ -145,7 +145,7 @@ func _pie(c:Vector2,r:float,k:float):
 func _controls(W:float,H:float):
 	var pl:=main.player; var B:=buttons(); _btn(B.attack[0],B.attack[1],"attack",ui.tx("a_attaque")); _btn(B.dodge[0],B.dodge[1],"dodge",ui.tx("a_esquive"),0.,Game.st>=16.); _btn(B.jump[0],B.jump[1],"jump",ui.tx("a_saut")); _btn(B.lock[0],B.lock[1],"lock",ui.tx("a_cible"),0.,true,Color(1.,.35,.25) if pl.lock else Color(.86,.67,.36)); _btn(B.menu[0],B.menu[1],"menu",ui.tx("a_menu"))
 	var np:=Game.count("potion_vie")+Game.count("potion_vie2"); _btn(B.potion[0],B.potion[1],"potion",ui.item_tx("potion_vie"),clampf(pl.pot_cd/1.2,0,1),np>0); txt(fb,B.potion[0]+Vector2(14,46),str(np),24,Color(1,1,1),1,40)
-	if main.can_shift(): var c:Vector2=B.shift[0]; draw_circle(c,B.shift[1]+6.+sin(t*2.)*2.,Color(1.,.8,.4,.14) if main.world.age==0 else Color(.5,.4,1.,.16)); _btn(c,B.shift[1],"shift",ui.tx("a_epoque"),clampf(pl.shift_cd/2.2,0,1),true,Color(1.,.82,.45) if main.world.age==0 else Color(.68,.60,1.)); txt(fb,c+Vector2(-80,92),"Passé" if main.world.age==0 else "Présent",20,Color(1.,.85,.5) if main.world.age==0 else Color(.78,.72,1.),1,160)
+	if main.can_shift(): var c:Vector2=B.shift[0]; draw_circle(c,B.shift[1]+6.+sin(t*2.)*2.,Color(1.,.8,.4,.14) if main.world.age==0 else Color(.5,.4,1.,.16)); _btn(c,B.shift[1],"shift",ui.tx("a_epoque"),clampf(pl.shift_cd/2.2,0,1),true,Color(1.,.82,.45) if main.world.age==0 else Color(.68,.60,1.)); txt(fb,c+Vector2(-80,-80),"Passé" if main.world.age==0 else "Présent",20,Color(1.,.85,.5) if main.world.age==0 else Color(.78,.72,1.),1,160)
 	for i in 4:
 		var q=B["s%d"%i]; var id:String=Game.slots[i]
 		if id=="": _btn(q[0],q[1],"s%d"%i,null,0.,false); continue

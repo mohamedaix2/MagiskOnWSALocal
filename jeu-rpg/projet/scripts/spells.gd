@@ -16,7 +16,7 @@ func smoke(p:Vector3,col:Color,n:=8,sz:=1.4,life:=1.1):
 func flash(p:Vector3,col:Color,e:=5.,r:=9.,life:=.35):
 	var l:=OmniLight3D.new(); l.light_color=col; l.light_energy=e; l.omni_range=r; l.position=p; add_child(l); var t:=l.create_tween(); t.tween_property(l,"light_energy",0.,life); t.tween_callback(l.queue_free)
 func disc(p:Vector3,tex:Texture2D,col:Color,r0:float,r1:float,life:float,spin:=0.,hold:=0.)->MeshInstance3D:
-	var mi:=MeshInstance3D.new(); var pl:=PlaneMesh.new(); pl.size=Vector2(2,2); mi.mesh=pl; var m:=_m(tex,Color(col.r*1.8,col.g*1.8,col.b*1.8,1)); m.no_depth_test=false; mi.material_override=m; mi.cast_shadow=0; mi.position=p+Vector3(0,.12,0); mi.scale=Vector3.ONE*r0; add_child(mi)
+	var mi:=MeshInstance3D.new(); var pl:=PlaneMesh.new(); pl.size=Vector2(2,2); mi.mesh=pl; var m:=_m(tex,Color(col.r*1.25,col.g*1.1,col.b*1.,1)); m.no_depth_test=false; mi.material_override=m; mi.cast_shadow=0; mi.position=p+Vector3(0,.12,0); mi.scale=Vector3.ONE*r0; add_child(mi)
 	var nn:=main.world.normal(p.x,p.z) if p.y>-50. else Vector3.UP; if nn.y<.999: mi.basis=Basis(Quaternion(Vector3.UP,nn)).scaled(Vector3.ONE*r0)
 	var t:=mi.create_tween().set_parallel(); t.tween_property(mi,"scale",Vector3.ONE*r1,life).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC); t.tween_property(m,"albedo_color:a",0.,life*.6).set_delay(life*.4+hold)
 	if spin!=0.: t.tween_method(func(a:float): if is_instance_valid(mi): mi.rotate_object_local(Vector3.UP,spin*.016),0.,1.,life+hold)

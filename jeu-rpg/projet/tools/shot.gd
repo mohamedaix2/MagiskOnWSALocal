@@ -1,7 +1,7 @@
 extends Node3D
 # captures : args = nom;x,y,z;tx,ty,tz;age;heure[;pluie] ...
 func _ready():
-	var w:=World.new(); add_child(w); var t0:=Time.get_ticks_msec(); w.progress.connect(func(p,s): print("%.2f %s %d ms"%[p,s,Time.get_ticks_msec()-t0])); await w.build(); print("monde ",Time.get_ticks_msec()-t0," ms"); w.set_process(true)
+	var w:=World.new(); add_child(w); var t0:=Time.get_ticks_msec(); w.progress.connect(func(p,s): print("%.2f %s %d ms"%[p,s,Time.get_ticks_msec()-t0])); await w.build(); print("monde ",Time.get_ticks_msec()-t0," ms"); w.set_process(true); if OS.has_environment("Q"): w.set_quality(int(OS.get_environment("Q")))
 	var cam:=Camera3D.new(); cam.fov=60; cam.far=700; add_child(cam); cam.current=true; var tg:=Node3D.new(); add_child(tg); w.cam_target=tg; get_viewport().msaa_3d=Viewport.MSAA_DISABLED
 	for a in OS.get_cmdline_user_args():
 		var q:=a.split(";"); var p:=Array(q[1].split(",")).map(func(x): return float(x)); var l:=Array(q[2].split(",")).map(func(x): return float(x)); var P:=Vector3(p[0],p[1],p[2]); var L:=Vector3(l[0],l[1],l[2])

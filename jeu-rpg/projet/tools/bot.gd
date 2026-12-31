@@ -11,7 +11,7 @@ func neuf(g:="m"):
 	Game.reset(g,2); m.start(); await w(.3)
 	if m.ui.cardn: m.ui.cardn.queue_free(); m.ui.cardn=null
 	await w(.4)
-func go(x:float,z:float,yaw:=0.,dy:=.1): m.player.global_position=m.world.ground(x,z,dy); m.player.vel=Vector3.ZERO if "vel" in m.player else Vector3.ZERO; m.player.yaw=yaw; m._refresh(); await w(.5)
+func go(x:float,z:float,yaw:=0.,dy:=.1): m.player.global_position=m.world.ground(x,z,dy); m.player.yaw=yaw; m._refresh(); await w(.5)
 func titre():
 	await w(1.); await pic("titre")
 func jeu():
@@ -177,3 +177,96 @@ func finale():
 	print("après le coup : vivant ",m.bossn.alive if is_instance_valid(m.bossn) else "libéré"," état ",m.state," dlg ",m.ui.dlg!=null," boss_on ",m.boss_on)
 	for i in 10: print("  t+",i," état ",m.state," dlg ",m.ui.dlg!=null," menu ",m.ui.menu!=null); if m.ui.dlg: break
 	await gt(4.); await chat(); print(" après choix : ",m.state," ",Game.flags.keys()); await gt(4.); print(" ",m.state," menu ",m.ui.menu!=null," ",Game.flag("fin%d"%fin_))
+func ph(n:String,x:float,z:float,look_x:float,look_z:float,a:int,h:float,pit:=-.1): # photo en jeu
+	if m.world.age!=a: m.world.set_age(a,true)
+	m.world.tod=h; m.world.sky_tick=0.; m.player.teleport(m.world.ground(x,z,.1) if m.world.interior=="" else Vector3(x,-299.9,z)); var d:=Vector2(look_x-x,look_z-z); m.player.yaw=atan2(-d.x,-d.y); m.player.face=m.player.yaw+PI; m.player.pitch=pit; m._refresh(); m.ui.bq=[]; await w(.5); m.ui.bq=[]; m.ui.hud_.toasts=[]; await w(.1); await pic(n)
+func lieux1():
+	m.bot=true; await neuf(); card_off(); Game.flags["graine"]=true; Game.quests.m1.done=true; Game.tracked=""; m.enemies.clear()
+	await ph("l1",6,-70,30,-85,1,17.8); await ph("l2",116,-136,132,-150,1,10.); await ph("l3",124,-145,146,-166,0,15.,-.02); await ph("l4",-148,112,-150,140,0,19.4); await ph("l5",-90,-168,-84,-190,0,9.); await ph("l6",48,95.6,70,90,0,16.5)
+func lieux2():
+	m.bot=true; await neuf("f"); card_off(); Game.quests.m1.done=true; Game.tracked=""; m.enemies.clear()
+	await ph("k1",-12,82,-14,100,1,21.3); await ph("k2",-8,84,-24,100,0,7.4); m.world.interior="crypt"; m._clear(); await ph("k3",0,1,0,-20,0,12.); await ph("k4",0,-33,0,-60,1,12.); await ph("k5",0,-52,0,-66,0,12.); m.world.interior="arena"; await ph("k6",700,17,700,0,0,12.)
+func face_(e:Node3D,d:float,hgt:float,n:String): # portrait d'une créature
+	var cam:=Camera3D.new(); add_child(cam); cam.fov=40; var f:=Vector3(sin(e.model.rotation.y+.45),0,cos(e.model.rotation.y+.45)); cam.global_position=e.global_position+f*d+Vector3(0,hgt*.8,0); cam.look_at(e.global_position+Vector3(0,hgt*.55,0)); cam.current=true; m.ui.hud_.visible=false; await w(.2); await pic(n); cam.queue_free(); m.player.cam.current=true
+func faune(L:Array):
+	m.bot=true; await neuf(); card_off(); m.world.tod=10.; m._clear(); await go(-10,96,0.)
+	for q in L:
+		m._clear(); var e:=m.spawn(q,m.world.ground(-10,90,.1),m.world.age,"t"); e.aggro=false; m.spawn_t=99.; await w(.4); await face_(e,e.def.h*1.75,e.def.h,"f_"+q)
+func faune1(): await faune(["goule","goule_f","squelette","cultiste","loup","spectre"])
+func faune2(): await faune(["brute","golem","gardien","roi_os","boss"]); await onde()
+func onde():
+	m._clear(); Game.quests.m1.done=true; m.spawn_t=99.; m.world.set_age(0,true); await go(-6,84,.3); m.world.tod=16.; m.press("shift"); await w(.55); await pic("f_onde")
+func ecrans():
+	m.bot=true; await neuf("f"); card_off(); m.enemies.clear(); await w(.3)
+	m.ui.rest(); await w(.6); await pic("e_repos"); m.ui.death(); await w(.6); await pic("e_mort"); m.ui.epilogue(1,1); await w(.6); await pic("e_fin1"); m.ui.epilogue(2,99); await w(.6); await pic("e_fin2")
+	m.ui.set_menu(null); m.world.interior="arena"; m._clear(); m.player.teleport(Vector3(700,-299.9,10)); m.player.yaw=0.; m._refresh(); await w(.3); var e:=m.spawn("boss",Vector3(700,-300,2),0,"t"); e.aggro=true; m.spawn_t=99.; await w(1.2); m.ui.bq=[]; await pic("e_boss1"); await w(2.2); await pic("e_boss2")
+# ------------------------------------------------ doigts simulés (évènements d'écran bruts, en pixels de fenêtre)
+func doigt(i:int,p:Vector2,bas:bool): var e:=InputEventScreenTouch.new(); e.index=i; e.position=get_viewport().get_final_transform()*p; e.pressed=bas; Input.parse_input_event(e)
+func glisse(i:int,p:Vector2,r:Vector2): var e:=InputEventScreenDrag.new(); e.index=i; e.position=get_viewport().get_final_transform()*p; e.relative=get_viewport().get_final_transform().basis_xform(r); Input.parse_input_event(e)
+func tape(p:Vector2,i:=0): doigt(i,p,true); await w(.12); doigt(i,p,false); await w(.12)
+func bou(k:String)->Vector2: return m.ui.hud_.buttons()[k][0]
+func boutons_ui(n:Node,out:=[])->Array:
+	if n is Button and n.is_visible_in_tree() and not n.disabled: out.append(n)
+	for c in n.get_children(): boutons_ui(c,out)
+	return out
+func trouve(t:String)->Button:
+	for b in boutons_ui(m.ui.root): if t in b.text: return b
+	return null
+func tape_ui(t:String)->bool:
+	var b:=trouve(t)
+	if b==null: return false
+	await tape(b.get_global_rect().get_center()); await w(.2); return true
+func tactile():
+	m.bot=false; await neuf(); card_off(); m._clear(); m.spawn_t=999.; Game.quests.m1.done=true; await go(-40,60,0.); m.state="jeu"; print("fenêtre ",get_window().size," virtuel ",get_viewport().get_visible_rect().size)
+	var P:=m.player; var a:=P.global_position; var y:=P.yaw; var j:=Vector2(260,900)
+	doigt(0,j,true); await w(.05); glisse(0,j+Vector2(0,-110),Vector2(0,-110)); await w(1.); ok(P.global_position.distance_to(a)>2.,"un doigt : le héros avance (%.1f m)"%P.global_position.distance_to(a))
+	var c:=Vector2(1150,520); doigt(1,c,true); for i in 10: glisse(1,c+Vector2(18*(i+1),0),Vector2(18,0)); await get_tree().process_frame
+	await w(.1); a=P.global_position; await w(.5); ok(absf(P.yaw-y)>.15 and P.global_position.distance_to(a)>.8,"deux doigts : caméra (%.2f rad) et marche en même temps"%absf(P.yaw-y))
+	doigt(2,bou("attack"),true); await w(.15); ok(P.act!="","trois doigts : attaque pendant la marche ("+P.act+")"); doigt(2,bou("attack"),false); doigt(1,c,false); doigt(0,j,false); await w(1.2); a=P.global_position; await w(.5); ok(P.global_position.distance_to(a)<.05,"doigts levés : arrêt net")
+	var mn:=Game.mp; await tape(bou("s1")); await w(.3); ok(Game.mp<mn or P.act=="cast","sort 1 au doigt"); await w(1.5)
+	await tape(bou("menu")); await w(.4); ok(m.ui.menu_on() and m.state=="menu","menu ouvert et resté ouvert")
+	for t in ["Talents","Grimoire","Journal","Carte","Bestiaire","Options","Sac"]: ok(await tape_ui(t) and m.ui.menu_on(),"onglet "+t)
+	m.notification(NOTIFICATION_WM_GO_BACK_REQUEST); await w(.3); ok(not m.ui.menu_on() and m.state=="jeu","retour Android ferme le menu")
+	doigt(0,j,true); glisse(0,j+Vector2(0,-110),Vector2(0,-110)); await w(.3); doigt(1,bou("menu"),true); await w(.1); doigt(1,bou("menu"),false); await w(.3); doigt(0,j,false); m.notification(NOTIFICATION_WM_GO_BACK_REQUEST); await w(.4); a=P.global_position; await w(.5); ok(P.global_position.distance_to(a)<.05 and m.state=="jeu","pas de joystick fantôme après le menu")
+	m.notification(NOTIFICATION_WM_GO_BACK_REQUEST); await w(.3); ok(m.ui.menu_on(),"retour Android en jeu ouvre le menu"); m.notification(NOTIFICATION_WM_GO_BACK_REQUEST); await w(.3)
+	var n:Node3D=m.npcs[0]; await go(n.global_position.x,n.global_position.z+1.6,0.); m._refresh(); await w(.6); ok(m.ui.hud_.buttons().has("use"),"bouton d'action près d'un habitant"); if m.ui.hud_.buttons().has("use"): await tape(bou("use")); await w(.4)
+	ok(m.state=="dlg","dialogue ouvert au doigt"); var k:=0
+	while m.state=="dlg" and k<30:
+		k+=1; var L_:=boutons_ui(m.ui.root); var ou:=Vector2(960,900)
+		if L_.size()>0: ou=L_[-1].get_global_rect().get_center()
+		await tape(ou)
+	ok(m.state!="dlg","dialogue terminé au doigt en %d touches"%k); m.ui.set_menu(null); card_off(); m.state="jeu"; await w(.3)
+	var f:=Game.path(Game.slot); DirAccess.remove_absolute(f); m.notification(NOTIFICATION_APPLICATION_PAUSED); ok(FileAccess.file_exists(f),"mise en pause : partie sauvegardée")
+	print("BILAN ",log_.size()," échec(s) ",log_)
+func icones()->Array: return boutons_ui(m.ui.menu).filter(func(b): return b.text=="" and b.icon!=null)
+func tape_ic(i:int): await tape(icones()[i].get_global_rect().get_center()); await w(.2)
+func services():
+	m.bot=false; await neuf(); card_off(); m._clear(); m.spawn_t=999.; Game.quests.m1.done=true; await go(-10,88,0.); m.state="jeu"; var G:=Game; G.gold=5000
+	for who in DB.SHOP:
+		m.ui.sel=null; m.ui.shop(who); await w(.2); var n:=icones().size(); var o:=G.gold; await tape_ic(0); var avant:=G.bag.size(); var q0:=G.count(DB.SHOP[who][0]); ok(await tape_ui("Acheter  (") and G.gold<o and (G.bag.size()>avant or G.count(DB.SHOP[who][0])>q0),"achat chez %s (%d articles, %d or dépensés)"%[who,n,o-G.gold])
+	await tape_ui("Vendre"); o_=G.gold; await tape_ic(0); ok(await tape_ui("Vendre  (") and G.gold>o_,"vente (+%d or)"%(G.gold-o_)); await tape_ui("Partir"); ok(m.state=="jeu" and not m.ui.menu_on(),"sortie de la boutique")
+	G.add("fer",9,true); var d0:=G.power() if G.has_method("power") else 0.; m.ui.forge(); await w(.2); ok(await tape_ui("Renforcer") and int(G.equip["arme"].get("up",0))==1,"forge : bâton +1"); await tape_ui("Terminer")
+	for r in DB.RECIPES: for k in r[2]: G.add(k,r[2][k],true)
+	m.ui.alchemy(); await w(.2); var c0:=G.count(DB.RECIPES[0][0]); ok(await tape_ui("Préparer") and G.count(DB.RECIPES[0][0])>c0,"alchimie : "+DB.ITEMS[DB.RECIPES[0][0]].n); await tape_ui("Terminer")
+	G.add("baton4" if DB.ITEMS.has("baton4") else "baton2",1,true,2); await tape(bou("menu")); await w(.3); await tape_ui("Sac"); var trouvé:=false
+	for i in icones().size():
+		await tape_ic(i); if trouve("Équiper"): trouvé=true; break
+	ok(trouvé and await tape_ui("Équiper") and m.player.wid==G.equip.arme.id,"équipement changé et visible en main ("+str(G.equip.arme.id)+")")
+	G.hp=20.; for i in icones().size():
+		await tape_ic(i); if trouve("Utiliser"): break
+	var h0:=G.hp; await tape_ui("Utiliser"); await w(.5); ok(G.hp>h0,"potion depuis le sac (%d -> %d PV)"%[h0,G.hp])
+	G.pts=30; await tape_ui("Talents"); await w(.3); var pt:=G.pts; for k in 14:
+		var L_:=boutons_ui(m.ui.menu).filter(func(b): return b.get_global_rect().position.y>260. and b.text!="Fermer")
+		if L_.size()>0: await tape(L_[k%L_.size()].get_global_rect().get_center())
+	ok(G.pts<pt,"talents : %d points dépensés, %d sorts connus"%[pt-G.pts,G.known.size() if "known" in G else -1])
+	for k in DB.TRAVEL: G.discovered[k]=true
+	await tape_ui("Carte"); await w(.3); var a:=m.player.global_position; var nom:=""; for k in DB.TRAVEL: if G.discovered.has(k) and k!="village": nom=DB.TRAVEL[k][0]; break
+	ok(await tape_ui(nom),"carte : destination "+nom); await w(1.6); ok(m.state=="jeu" and m.player.global_position.distance_to(a)>30.,"voyage rapide (%d m)"%m.player.global_position.distance_to(a))
+	m.ui.rest(); await w(.2); await tape_ui("nuit"); await w(4.); ok(m.state=="jeu" and m.world.is_night() and G.hp>=G.max_hp()-1.,"repos jusqu'à la nuit : PV pleins")
+	var e:=m.spawn("goule",m.player.global_position+Vector3(0,.2,2),m.world.age,"t"); e.aggro=true; m.player.inv_t=0.; m.player.phoenix=99.; m.player.hurt(9999.,"physique",Vector3(0,0,1),e); await w(4.); ok(m.state=="mort" and m.ui.menu_on(),"écran de mort"); var o2:=G.gold; ok(await tape_ui("Remonter"),"bouton Remonter le temps"); await w(2.5); ok(m.state=="jeu" and m.player.alive and G.hp>50. and G.gold<=o2,"retour à la vie (%d PV)"%G.hp)
+	await go(-40,60,0.); a=m.player.global_position; doigt(0,Vector2(260,900),true); await w(.05); glisse(0,Vector2(260,790),Vector2(0,-110)); await w(.8); doigt(0,Vector2(260,790),false); ok(m.player.global_position.distance_to(a)>1.5,"contrôle rendu après la mort")
+	m.save(); var lv:=G.level; var or_:=G.gold; m.title(); await w(1.5); ok(m.state=="titre" and trouve("Continuer")!=null,"écran titre avec Continuer"); await tape_ui("Continuer"); await w(3.); card_off(); ok(m.state=="jeu" and G.gold==or_ and G.level==lv and m.player!=null,"partie rechargée depuis le titre (%d or, niveau %d)"%[G.gold,G.level])
+	m.title(); await w(1.2); await tape_ui("Nouvelle partie"); await w(.3); ok(boutons_ui(m.ui.menu).size()>=4,"choix de l'emplacement"); await tape_ui("Emplacement 1"); await w(.4); await tape_ui("Emplacement"); await w(.4); var hb:=boutons_ui(m.ui.menu).filter(func(b): return b.size.y>400.); ok(hb.size()==2,"choix du héros"); if hb.size()==2: await tape(hb[1].get_global_rect().get_center())
+	await w(3.); card_off(); ok(m.state=="jeu" and G.sex=="f" if "sex" in G else m.state=="jeu","nouvelle partie avec Maëlys")
+	print("BILAN ",log_.size()," échec(s) ",log_)
+var o_:=0

@@ -69,7 +69,7 @@ func _sky():
 	sun=DirectionalLight3D.new(); sun.shadow_enabled=true; sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.directional_shadow_max_distance=70; sun.directional_shadow_split_1=.22; sun.shadow_bias=.04; sun.shadow_normal_bias=1.6; sun.light_angular_distance=.0; add_child(sun)
 	env=Environment.new(); var sky:=Sky.new(); skym=Mats.shader("sky",{"noise_tex":load("res://tex/noise.png")}); sky.sky_material=skym; sky.process_mode=Sky.PROCESS_MODE_INCREMENTAL; sky.radiance_size=Sky.RADIANCE_SIZE_128
 	env.background_mode=Environment.BG_SKY; env.sky=sky; env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color=Color(.5,.55,.65); env.ambient_light_sky_contribution=.35; env.reflected_light_source=Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode=Environment.TONE_MAPPER_AGX; env.tonemap_exposure=1.35; env.adjustment_saturation=1.22; env.adjustment_contrast=1.07
+	env.tonemap_mode=Environment.TONE_MAPPER_AGX; env.tonemap_exposure=1.35 if RenderingServer.get_current_rendering_method()!="gl_compatibility" else 1.05; env.adjustment_saturation=1.22; env.adjustment_contrast=1.07
 	env.fog_enabled=true; env.fog_mode=Environment.FOG_MODE_EXPONENTIAL; env.fog_density=.004; env.fog_sky_affect=.0; env.fog_aerial_perspective=.0
 	env.glow_enabled=true; env.glow_intensity=.55; env.glow_strength=.95; env.glow_bloom=.02; env.glow_hdr_threshold=1.05; env.glow_blend_mode=Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.adjustment_enabled=true; var we:=WorldEnvironment.new(); we.environment=env; add_child(we); _daylight(0.,true)
@@ -80,10 +80,10 @@ func _daylight(_dt:float,force:=false):
 	if interior!="": night=1.; day=0.
 	sun.look_at_from_position(Vector3.ZERO,-ld); var warm:=Color(1.,.93,.82).lerp(Color(1.,.56,.26),gold); var pres:=Color(.86,.86,.98).lerp(Color(.98,.56,.42),gold*.7)
 	sun.light_color=pres.lerp(warm,p).lerp(Color(.48,.60,1.),night); sun.light_energy=lerpf(lerpf(1.35,1.9,p),.34,night)*(1.-weather*.6)*lerpf(1.,.75,gold)*clampf(absf(el)*14.,.15,1.)
-	var amb:=Color(.40,.42,.52).lerp(Color(.50,.60,.76),p).lerp(Color(.68,.55,.56),gold*.5).lerp(Color(.13,.17,.30),night); env.ambient_light_color=amb; env.ambient_light_energy=lerpf(1.25,.8,night)
+	var amb:=Color(.40,.42,.52).lerp(Color(.50,.60,.76),p).lerp(Color(.68,.55,.56),gold*.5).lerp(Color(.17,.21,.34),night); env.ambient_light_color=amb; env.ambient_light_energy=lerpf(1.25,1.15,night)
 	var hor:=Color(.43,.41,.42).lerp(Color(.66,.78,.90),p).lerp(Color(.62,.36,.32).lerp(Color(1.,.62,.36),p),gold*.8).lerp(Color(.045,.06,.115),night); var top:=Color(.17,.17,.25).lerp(Color(.13,.33,.68),p).lerp(Color(.22,.24,.42),gold*.5).lerp(Color(.008,.012,.035),night); var w:=weather
 	hor=hor.lerp(Color(.40,.43,.46)*(1.-night*.85),w*.7); top=top.lerp(Color(.24,.27,.31)*(1.-night*.9),w*.75)
-	if interior=="crypt": sun.visible=false; env.background_mode=Environment.BG_COLOR; env.background_color=Color(.005,.006,.01); env.ambient_light_color=Color(.24,.28,.40).lerp(Color(.62,.48,.34),p); env.ambient_light_energy=lerpf(.42,.62,p); env.fog_light_color=Color(.02,.025,.04).lerp(Color(.08,.055,.035),p); env.fog_density=.022; env.ambient_light_sky_contribution=0.; return
+	if interior=="crypt": sun.visible=false; env.background_mode=Environment.BG_COLOR; env.background_color=Color(.005,.006,.01); env.ambient_light_color=Color(.27,.31,.42).lerp(Color(.60,.50,.40),p); env.ambient_light_energy=lerpf(.85,.80,p); env.fog_light_color=Color(.02,.025,.04).lerp(Color(.08,.055,.035),p); env.fog_density=.022; env.ambient_light_sky_contribution=0.; return
 	if interior=="arena": sun.visible=true; env.background_mode=Environment.BG_SKY; sun.light_color=Color(.7,.62,1.).lerp(Color(1.,.86,.6),p); sun.light_energy=1.1; env.ambient_light_color=Color(.42,.34,.62).lerp(Color(.72,.6,.42),p); env.ambient_light_energy=.75; env.fog_light_color=Color(.10,.06,.18).lerp(Color(.35,.25,.14),p); env.fog_density=.008; env.ambient_light_sky_contribution=0.; sun.look_at_from_position(Vector3.ZERO,Vector3(-.4,-1.,-.55)); hor=Color(.20,.09,.34).lerp(Color(.62,.42,.20),p); top=Color(.02,.01,.06).lerp(Color(.10,.07,.12),p); night=1.
 	else: sun.visible=true; env.background_mode=Environment.BG_SKY; env.ambient_light_sky_contribution=.35; env.fog_light_color=hor.lerp(top,.15); env.fog_density=lerpf(.0044,.0017,p)+w*.004+night*.001; env.fog_sun_scatter=lerpf(.05,.18,p)*day
 	if water_mat: water_mat.set_shader_parameter("sky_col",Vector3(hor.r,hor.g,hor.b)*.8); water_mat.set_shader_parameter("rain",w)
@@ -111,7 +111,7 @@ func _terrain():
 	for j in 513: for i in 513: D[j*513+i]=height(i-HALF,j-HALF)
 	hs.map_data=D; cs.shape=hs; sb.add_child(cs); sb.collision_layer=1; add_child(sb)
 func _water():
-	water_mat=Mats.shader("water",{"nrm":load("res://tex/water_n.png"),"hmap":hmap}); var m:=MeshInstance3D.new(); var q:=PlaneMesh.new(); q.size=Vector2(200,330); q.subdivide_width=1; m.mesh=q; m.material_override=water_mat; m.position=Vector3(100,WATER,-60); m.cast_shadow=0; add_child(m)
+	water_mat=Mats.shader("water",{"nrm":load("res://tex/water_n.png"),"hmap":hmap}); var m:=MeshInstance3D.new(); var q:=PlaneMesh.new(); q.size=Vector2(250,410); q.subdivide_width=1; m.mesh=q; m.material_override=water_mat; m.position=Vector3(112,WATER,-55); m.cast_shadow=0; add_child(m)
 # ---------------------------------------------------------------- arbres
 func _mesh_of(p:String)->Mesh:
 	var s:Node=load(p).instantiate(); var m:Mesh=s.find_children("*","MeshInstance3D",true,false)[0].mesh; s.free(); return m
@@ -308,7 +308,7 @@ func _process(dt:float):
 func set_quality(q:int):
 	quality=q; var gd:float=[.35,.7,1.][q]
 	for g in grass_nodes: g.multimesh.visible_instance_count=int(g.get_meta("full")*gd) if q<2 else -1
-	sun.directional_shadow_max_distance=[34.,55.,75.][q]; sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL if q==0 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; env.glow_enabled=q>0
-	var d:float=[52.,66.,82.][q]
+	sun.directional_shadow_max_distance=[32.,46.,75.][q]; sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL if q==0 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; env.glow_enabled=q>0
+	var d:float=[46.,56.,82.][q]
 	for n in tree_near: n.visibility_range_end=d*(.7 if n.get_meta("bush") else 1.); n.cast_shadow=0 if n.get_meta("bush") or q==0 else 1
 	for n in tree_far: n.visibility_range_begin=d

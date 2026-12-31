@@ -1,6 +1,6 @@
 class_name DB
 # Toutes les données du jeu : sorts, talents, objets, recettes, ennemis, lieux, quêtes
-const EL:={"feu":Color(1.,.50,.18),"glace":Color(.45,.80,1.),"foudre":Color(.72,.62,1.),"arcane":Color(.30,.85,.95),"physique":Color(.92,.90,.85),"temps":Color(1.,.82,.42),"ombre":Color(.66,.28,.95)}
+const EL:={"feu":Color(1.,.50,.18),"glace":Color(.45,.80,1.),"foudre":Color(.72,.62,1.),"arcane":Color(.30,.85,.95),"physique":Color(.92,.90,.85),"temps":Color(1.,.72,.30),"ombre":Color(.66,.28,.95)}
 const RAR:=[["Commun",Color(.82,.80,.74)],["Rare",Color(.40,.66,1.)],["Épique",Color(.76,.45,1.)],["Légendaire",Color(1.,.68,.22)]]
 const SPELLS:={
 "trait":{"n":"Trait de feu","el":"feu","mana":7,"cd":.6,"dmg":17,"d":"Une flammèche dense qui traque sa cible et peut l'embraser."},
